@@ -18,7 +18,55 @@ jobs:
           distribution: temurin
           java-version: 17
 
-    
+      - name: Apply Farvater style
+        env:
+          APP_NAME: Fairway
+        run: |
+          python3 - <<'PY'
+          import re, glob, os
+
+          app_name = os.environ["APP_NAME"]
+          items = {
+              "colorPrimary": "#5FD38D",
+              "colorOnPrimary": "#0A1A22",
+              "colorPrimaryContainer": "#0E4D5E",
+              "colorOnPrimaryContainer": "#E3EEF0",
+              "colorSecondary": "#0E4D5E",
+              "colorSurface": "#0F2630",
+              "colorOnSurface": "#E3EEF0",
+              "colorSurfaceContainer": "#163240",
+              "colorError": "#E5594E",
+              "android:colorBackground": "#0A1A22",
+              "android:statusBarColor": "#0A1A22",
+              "android:navigationBarColor": "#0A1A22",
+          }
+
+          def patch_style(m):
+              head, body = m.group(1), m.group(2)
+              if "Material" not in head:
+                  return m.group(0)
+              add = ""
+              for k, v in items.items():
+                  if re.search(r'name="%s"' % re.escape(k), body):
+                      body = re.sub(
+                          r'(<item\s+name="%s"[^>]*>)[^<]*(</item>)' % re.escape(k),
+                          r'\g<1>%s\g<2>' % v, body)
+                  else:
+                      add += '    <item name="%s">%s</item>\n' % (k, v)
+              return head + body + add + "</style>"
+
+          for path in glob.glob("app/src/main/res/values*/*.xml"):
+              txt = open(path, encoding="utf-8").read()
+              new = txt
+              if "<style" in txt:
+                  new = re.sub(r'(<style\b[^>]*>)(.*?)</style>', patch_style, new, flags=re.S)
+              if os.path.basename(path) == "strings.xml":
+                  new = re.sub(r'(<string name="app_name"[^>]*>)[^<]*(</string>)',
+                               r'\g<1>%s\g<2>' % app_name, new)
+              if new != txt:
+                  open(path, "w", encoding="utf-8").write(new)
+                  print("patched", path)
+          PY
 
       - name: Build debug APK
         run: |

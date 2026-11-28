@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fv_background">#0A1A22</color>
+    <color name="fv_card">#0F2630</color>
+    <color name="fv_card_inner">#163240</color>
+    <color name="fv_button">#0E4D5E</color>
+    <color name="fv_accent">#5FD38D</color>
+    <color name="fv_text">#E3EEF0</color>
+    <color name="fv_text_dim">#8FA5AD</color>
+    <color name="fv_error">#E5594E</color>
+    <color name="fv_warning">#E8B04A</color>
+</resources>
